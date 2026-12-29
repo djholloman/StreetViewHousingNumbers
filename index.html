@@ -17,13 +17,13 @@
 </header>
 <main>
   <section>
-    <h2>Load the data</h2>
-    <p>Choose <code>SVHN_single_grey1_1.h5</code>. The file stays on your computer.</p>
-    <input type="file" id="file" accept=".h5,.hdf5">
+    <h2>Data</h2>
+    <p>Street View digits are built in, so you can train right away. To use your own, choose an <code>.h5</code> file with <code>X_train</code>, <code>y_train</code>, <code>X_test</code> and <code>y_test</code> (32×32 grayscale, values 0–255, labels 0–9). It stays on your computer.</p>
+    <div class="row"><label>Your dataset <input type="file" id="file" accept=".h5,.hdf5"></label><button id="builtin" class="quiet">Use built-in data</button></div>
     <label>Images to use
-      <select id="size"><option value="4000">4,000 (quick)</option><option value="12000">12,000</option><option value="0">All (slow, needs a good GPU)</option></select>
+      <select id="size"><option value="4000">4,000 (quick)</option><option value="12000">12,000</option><option value="0">All (about 54 MB built in; needs a good GPU)</option></select>
     </label>
-    <p id="status" role="status">No data loaded.</p>
+    <p id="status" role="status">Loading data…</p>
     <div id="samples" class="row"></div>
   </section>
 
@@ -58,6 +58,7 @@
     <div class="row"><canvas id="preview" width="32" height="32" aria-label="Image being read"></canvas><p id="verdict"></p></div>
     <div id="bars"></div>
   </section>
+  <p>Built-in images: a grayscale subset of the Street View House Numbers (SVHN) dataset, Netzer et al., 2011.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/h5wasm@0.7.5/dist/iife/h5wasm.js"></script>
