@@ -72,7 +72,7 @@ async function builtin(limit) {
   let a = 0, b = 0;
   for (let i = 0; i < count; i++) {
     $('status').textContent = `Downloading built-in data, part ${i + 1} of ${count}…`;
-    const res = await fetch(`data/part${i}.bin.gz`);
+    const res = await fetch(`data/part${i}.bin`);
     if (!res.ok) throw new Error(`data/part${i}.bin.gz returned ${res.status}.`);
     let bytes = new Uint8Array(await res.arrayBuffer());
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
