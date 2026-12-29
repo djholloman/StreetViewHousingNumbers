@@ -109,7 +109,7 @@ async function train() {
   const hist = { acc: [], val: [] };
   try {
     model = tf.sequential({ layers: m.layers() });
-    model.compile({ optimizer: tf.train.adam(m.lr, 0.9, 0.999, 1e-7), loss: 'categorical_crossentropy', metrics: ['accuracy'] });
+    model.compile({ optimizer: tf.train.adam(m.lr, 0.9, 0.999, 1e-7), loss: 'categoricalCrossentropy', metrics: ['accuracy'] });
     active = model; controls();
     x = tensor(data.train, m.flat);
     y = tf.tidy(() => tf.oneHot(tf.tensor1d(data.train.y, 'int32'), 10).toFloat());
