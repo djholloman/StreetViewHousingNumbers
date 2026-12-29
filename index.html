@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street View house number recognition</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="plate" id="plate" aria-live="polite">?</div>
+  <div>
+    <h1>Reading house numbers from the street</h1>
+    <p>Train four neural networks on Street View digits, right in your browser, and see which one reads best.</p>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Load the data</h2>
+    <p>Choose <code>SVHN_single_grey1_1.h5</code>. The file stays on your computer.</p>
+    <input type="file" id="file" accept=".h5,.hdf5">
+    <label>Images to use
+      <select id="size"><option value="4000">4,000 (quick)</option><option value="12000">12,000</option><option value="0">All (slow, needs a good GPU)</option></select>
+    </label>
+    <p id="status" role="status">No data loaded.</p>
+    <div id="samples" class="row"></div>
+  </section>
+
+  <section>
+    <h2>Train a model</h2>
+    <div id="models" class="models"></div>
+    <pre id="summary"></pre>
+    <div class="row">
+      <button id="train" disabled>Train model</button>
+      <button id="stop" class="quiet" disabled>Stop training</button>
+    </div>
+    <p id="progress" role="status"></p>
+    <div id="chart"></div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>Test results</h2>
+    <p id="score"></p>
+    <div class="scroll"><table id="report"></table></div>
+    <h3>Confusion matrix</h3>
+    <p>Rows are the actual digit, columns the predicted digit.</p>
+    <div class="scroll"><table id="matrix"></table></div>
+  </section>
+
+  <section>
+    <h2>Read a digit</h2>
+    <p>Train a model, then try a test image or your own photo cropped tightly to one digit.</p>
+    <div class="row">
+      <button id="random" disabled>Pick a test image</button>
+      <label>Your photo <input type="file" id="photo" accept="image/*" disabled></label>
+    </div>
+    <div class="row"><canvas id="preview" width="32" height="32" aria-label="Image being read"></canvas><p id="verdict"></p></div>
+    <div id="bars"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/h5wasm@0.7.5/dist/iife/h5wasm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
