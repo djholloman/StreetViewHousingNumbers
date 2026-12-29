@@ -29,7 +29,7 @@ const MODELS = [
 function controls() {
   $('train').disabled = busy || !data;
   $('stop').disabled = !busy || !active;
-  $('file').disabled = $('size').disabled = busy;
+  $('file').disabled = $('size').disabled = $('builtin').disabled = busy;
   $('random').disabled = $('photo').disabled = busy || !trained[selected];
   [...$('models').children].forEach(b => b.disabled = busy);
 }
@@ -57,16 +57,46 @@ function draw(canvas, pixels) {
   canvas.getContext('2d').putImageData(img, 0, 0);
 }
 
-async function load(file) {
-  busy = true; controls();
+// Built-in data: each part is gzipped bytes of [train pixels][test pixels][train labels][test labels]
+const PARTS = [[4000, 1714], [8000, 3429], [15000, 6428], [15000, 6429]];
+let ownFile = null;
+
+async function builtin(limit) {
+  const count = limit === 4000 ? 1 : limit === 12000 ? 2 : PARTS.length;
+  const used = PARTS.slice(0, count);
+  const make = k => {
+    const n = used.reduce((s, p) => s + p[k], 0);
+    return { n, px: new Float32Array(n * 1024), y: [] };
+  };
+  const train = make(0), test = make(1);
+  let a = 0, b = 0;
+  for (let i = 0; i < count; i++) {
+    $('status').textContent = `Downloading built-in data, part ${i + 1} of ${count}…`;
+    const res = await fetch(`data/part${i}.bin.gz`);
+    if (!res.ok) throw new Error(`data/part${i}.bin.gz returned ${res.status}.`);
+    let bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    const [n, m] = PARTS[i], end = (n + m) * 1024;
+    if (bytes.length !== end + n + m) throw new Error(`data/part${i}.bin.gz is incomplete.`);
+    for (let j = 0; j < n * 1024; j++) train.px[a * 1024 + j] = bytes[j] / 255;
+    for (let j = 0; j < m * 1024; j++) test.px[b * 1024 + j] = bytes[n * 1024 + j] / 255;
+    for (let j = 0; j < n; j++) train.y.push(bytes[end + j]);
+    for (let j = 0; j < m; j++) test.y.push(bytes[end + n + j]);
+    a += n; b += m;
+  }
+  return { train, test };
+}
+
+async function fromFile(file, limit) {
   $('status').textContent = 'Reading file…';
   let h5, FS;
   try {
-    const Module = await h5wasm.ready;
-    FS = Module.FS;
+    FS = (await h5wasm.ready).FS;
     FS.writeFile('data.h5', new Uint8Array(await file.arrayBuffer()));
     h5 = new h5wasm.File('data.h5', 'r');
-    const limit = +$('size').value;
     const split = (name, max) => {
       const x = h5.get('X_' + name), y = h5.get('y_' + name);
       if (!x || !y) throw new Error(`The file has no X_${name} or y_${name} dataset.`);
@@ -75,10 +105,23 @@ async function load(file) {
       for (let i = 0; i < px.length; i++) px[i] = Number(raw[i]) / 255;
       return { n, px, y: Array.from(y.value.slice(0, n), Number) };
     };
-    data = { train: split('train', limit), test: split('test', limit && Math.round(limit * 3 / 7)) };
-    trained.forEach(t => t && t.model.dispose());
-    trained.length = 0;
-    $('status').textContent = `Loaded ${data.train.n.toLocaleString()} training and ${data.test.n.toLocaleString()} test images.`;
+    return { train: split('train', limit), test: split('test', limit && Math.round(limit * 3 / 7)) };
+  } finally {
+    if (h5) h5.close();
+    try { FS.unlink('data.h5'); } catch {}
+  }
+}
+
+async function load(file) {
+  busy = true; ownFile = file; controls();
+  data = null;
+  trained.forEach(t => t && t.model.dispose());
+  trained.length = 0;
+  $('samples').replaceChildren();
+  try {
+    const limit = +$('size').value;
+    data = file ? await fromFile(file, limit) : await builtin(limit);
+    $('status').textContent = `${file ? file.name : 'Built-in SVHN data'}: ${data.train.n.toLocaleString()} training and ${data.test.n.toLocaleString()} test images ready.`;
     $('samples').replaceChildren(...DIGITS.map(i => {
       const fig = document.createElement('figure'), c = document.createElement('canvas');
       c.width = c.height = 32;
@@ -87,11 +130,8 @@ async function load(file) {
       return fig;
     }));
   } catch (e) {
-    data = null;
-    $('status').textContent = `Could not load the file. ${e.message}`;
+    $('status').textContent = `Could not load the data. ${e.message}`;
   } finally {
-    if (h5) h5.close();
-    try { FS.unlink('data.h5'); } catch {}
     busy = false; choose(selected);
   }
 }
@@ -191,7 +231,8 @@ $('models').append(...MODELS.map((m, i) => {
   return b;
 }));
 $('file').onchange = e => e.target.files[0] && load(e.target.files[0]);
-$('size').onchange = () => $('file').files[0] && load($('file').files[0]);
+$('size').onchange = () => load(ownFile);
+$('builtin').onclick = () => { $('file').value = ''; load(null); };
 $('train').onclick = train;
 $('stop').onclick = () => { if (active) active.stopTraining = true; };
 $('random').onclick = () => {
@@ -213,3 +254,4 @@ $('photo').onchange = async e => {
   e.target.value = '';
 };
 choose(0);
+load(null);
