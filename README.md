@@ -1,15 +1,46 @@
-# Street View house number recognition
+Street View House Number Recognition
 
-Browser version of `svhn_digit_recognition.py`, using TensorFlow.js and h5wasm (loaded from jsDelivr).
+Reading digits from Google Street View images with neural networks. The best model, a convolutional network, reaches 91% accuracy on 18,000 test images.
 
-## Deploy to GitHub Pages
-1. Unzip, then upload the files (not the zip) to the root of a repository.
-2. Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
+Try the live demo: train the models in your browser, then have one read a test image or your own photo.
 
-## Use
-The built-in data (42,000 training and 18,000 test images in `data/`) loads automatically.
-You can also choose your own `.h5` file with `X_train`, `y_train`, `X_test`, `y_test`.
-Keep the `data` folder next to `index.html`. To preview locally, run `python3 -m http.server`; opening the file directly will not load the data.
+<!-- Add a screenshot: save it as screenshot.png in the repository root, then remove the comment markers around the next line. ![The app after training a model](screenshot.png) -->
+The problem
 
-Built-in images: grayscale subset of SVHN (Netzer et al., 2011), http://ufldl.stanford.edu/housenumbers/, provided there for non-commercial use.
-Pixels are rounded to whole numbers. Trained models are lost on reload, and results differ somewhat from the Python notebook.
+Street View captures enormous numbers of house numbers, too many to label by hand. This project compares fully connected networks (ANNs) with convolutional networks (CNNs) for classifying single digits (0–9) from 32×32 grayscale images.
+
+Results
+
+Measured in the Python notebook (TensorFlow/Keras), with 42,000 training images (20% held out for validation).
+
+Model	Design	Parameters	Test accuracy
+ANN 1	2 hidden dense layers	68,010	67%
+ANN 2	5 hidden dense layers, dropout, batch norm	310,250	77%
+CNN 1	2 convolution layers	267,306	86%
+CNN 2	4 convolution layers, dropout, batch norm	164,362	91%
+
+Takeaways
+
+Both CNNs beat both ANNs, since convolutions keep the spatial layout that flattening throws away.
+CNN 2 was the most accurate CNN while using about 40% fewer parameters than CNN 1.
+CNN 2 still scores higher in training (95%) than in validation (91%), so there is room to reduce overfitting.
+Read more
+Project report (PDF)
+Notebook
+Built with
+
+Python, TensorFlow/Keras and scikit-learn for the analysis. JavaScript, TensorFlow.js and h5wasm for the web app.
+
+Run it locally
+bash
+git clone https://github.com/djholloman/StreetViewHousingNumbers.git
+cd StreetViewHousingNumbers
+python3 -m http.server
+
+Then open http://localhost:8000.
+
+The app loads the built-in data from data/. You can also choose your own .h5 file containing X_train, y_train, X_test and y_test. Browser results differ somewhat from the notebook, and trained models are lost on reload.
+
+Data
+
+Grayscale subset of the Street View House Numbers (SVHN) dataset (Netzer et al., 2011), provided there for non-commercial use. Pixel values are rounded to whole numbers.
