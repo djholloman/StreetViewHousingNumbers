@@ -45,3 +45,15 @@ The app loads the built-in data from `data/`. You can also choose your own `.h5`
 
 ## Data
 Grayscale subset of the [Street View House Numbers (SVHN) dataset](http://ufldl.stanford.edu/housenumbers/) (Netzer et al., 2011), provided there for non-commercial use. Pixel values are rounded to whole numbers.
+
+## Project report
+
+<details>
+<summary><strong>View the full report</strong></summary>
+<br>
+<a href="svhn_project_report.pdf">
+  <img src="svhn_project_report.png" alt="SVHN Digit Recognition project report by Daniel Holloman" width="800">
+</a>
+</details>
+
+[Download the PDF](svhn_project_report.pdf)
